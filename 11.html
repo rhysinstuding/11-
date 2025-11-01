@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多商品算账统计工具</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        input:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background 0.3s;
+            width: 100%;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-success {
+            background: #2ecc71;
+        }
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        .profit-positive {
+            color: #2ecc71;
+            font-weight: 600;
+        }
+        .profit-negative {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        .summary {
+            background: #e8f4fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .summary-total {
+            font-weight: 700;
+            font-size: 18px;
+            color: #2c3e50;
+            border-top: 1px solid #bdc3c7;
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+        }
+        .product-row {
+            position: relative;
+        }
+        .remove-btn {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 25px;
+            height: 25px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .actions button {
+            flex: 1;
+        }
+        .product-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            margin-right: 10px;
+            vertical-align: middle;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 10px;
+            display: none;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+        .image-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .image-actions button {
+            margin-top: 0;
+        }
+        .product-with-image {
+            display: flex;
+            align-items: center;
+        }
+        .image-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            max-width: 90%;
+            max-height: 90%;
+        }
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>多商品算账统计工具</h1>
+        <p>轻松计算多个商品的成本、利润和利润率</p>
+    </header>
+
+    <div class="container">
+        <div>
+            <div class="card">
+                <h2>添加商品</h2>
+                <form id="productForm">
+                    <div class="form-group">
+                        <label for="productName">商品名称</label>
+                        <input type="text" id="productName" placeholder="输入商品名称" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="productImage">商品图片</label>
+                        <input type="file" id="productImage" accept="image/*">
+                        <div class="image-actions">
+                            <button type="button" id="takePhoto" class="btn-secondary">拍照</button>
+                            <button type="button" id="clearImage" class="btn-danger">清除图片</button>
+                        </div>
+                        <img id="imagePreview" class="image-preview" alt="图片预览">
+                    </div>
+                    <div class="form-group">
+                        <label for="purchasePrice">采购价 (元)</label>
+                        <input type="number" id="purchasePrice" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="intlShipping">国外运费 (元)</label>
+                        <input type="number" id="intlShipping" step="0.01" placeholder="0.00" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="domesticShipping">国内运费 (元)</label>
+                        <input type="number" id="domesticShipping" step="0.01" placeholder="0.00" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="otherCosts">其他支出 (元)</label>
+                        <input type="number" id="otherCosts" step="0.01" placeholder="0.00" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="sellingPrice">卖出价格 (元)</label>
+                        <input type="number" id="sellingPrice" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <button type="submit" class="btn-success">添加商品</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>操作</h2>
+                <div class="actions">
+                    <button id="calculateAll" class="btn-success">计算全部</button>
+                    <button id="clearAll" class="btn-danger">清空全部</button>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <div class="card">
+                <h2>商品列表</h2>
+                <div id="productList">
+                    <div class="empty-state">暂无商品，请添加商品开始计算</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>统计汇总</h2>
+                <div id="summary">
+                    <div class="empty-state">暂无数据</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 图片查看模态框 -->
+    <div id="imageModal" class="image-modal">
+        <span class="close-modal">&times;</span>
+        <img id="modalImage" class="modal-content">
+    </div>
+
+    <script>
+        // 商品数据存储
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+
+        // DOM 元素
+        const productForm = document.getElementById('productForm');
+        const productList = document.getElementById('productList');
+        const summary = document.getElementById('summary');
+        const calculateAllBtn = document.getElementById('calculateAll');
+        const clearAllBtn = document.getElementById('clearAll');
+        const productImageInput = document.getElementById('productImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const takePhotoBtn = document.getElementById('takePhoto');
+        const clearImageBtn = document.getElementById('clearImage');
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        const closeModal = document.querySelector('.close-modal');
+
+        // 当前选择的图片数据
+        let currentImageData = null;
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderProductList();
+            updateSummary();
+        });
+
+        // 处理图片选择
+        productImageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentImageData = e.target.result;
+                    imagePreview.src = currentImageData;
+                    imagePreview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 清除图片
+        clearImageBtn.addEventListener('click', function() {
+            productImageInput.value = '';
+            currentImageData = null;
+            imagePreview.style.display = 'none';
+        });
+
+        // 拍照功能
+        takePhotoBtn.addEventListener('click', function() {
+            // 创建虚拟的文件输入元素触发相机
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.capture = 'camera'; // 移动端使用相机
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        currentImageData = e.target.result;
+                        imagePreview.src = currentImageData;
+                        imagePreview.style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            
+            input.click();
+        });
+
+        // 添加商品
+        productForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const product = {
+                id: Date.now(),
+                name: document.getElementById('productName').value,
+                purchasePrice: parseFloat(document.getElementById('purchasePrice').value) || 0,
+                intlShipping: parseFloat(document.getElementById('intlShipping').value) || 0,
+                domesticShipping: parseFloat(document.getElementById('domesticShipping').value) || 0,
+                otherCosts: parseFloat(document.getElementById('otherCosts').value) || 0,
+                sellingPrice: parseFloat(document.getElementById('sellingPrice').value) || 0,
+                imageData: currentImageData
+            };
+            
+            products.push(product);
+            saveToLocalStorage();
+            renderProductList();
+            updateSummary();
+            
+            // 重置表单
+            productForm.reset();
+            currentImageData = null;
+            imagePreview.style.display = 'none';
+            document.getElementById('productName').focus();
+        });
+
+        // 计算全部商品
+        calculateAllBtn.addEventListener('click', function() {
+            updateSummary();
+        });
+
+        // 清空全部商品
+        clearAllBtn.addEventListener('click', function() {
+            if (confirm('确定要清空所有商品数据吗？此操作不可撤销。')) {
+                products = [];
+                saveToLocalStorage();
+                renderProductList();
+                updateSummary();
+            }
+        });
+
+        // 渲染商品列表
+        function renderProductList() {
+            if (products.length === 0) {
+                productList.innerHTML = '<div class="empty-state">暂无商品，请添加商品开始计算</div>';
+                return;
+            }
+            
+            let html = '<table><thead><tr><th>商品图片</th><th>商品名称</th><th>总成本</th><th>卖出价</th><th>利润</th><th>利润率</th><th>操作</th></tr></thead><tbody>';
+            
+            products.forEach(product => {
+                const totalCost = product.purchasePrice + product.intlShipping + product.domesticShipping + product.otherCosts;
+                const profit = product.sellingPrice - totalCost;
+                const profitRate = totalCost > 0 ? (profit / totalCost * 100).toFixed(2) : 0;
+                
+                const profitClass = profit >= 0 ? 'profit-positive' : 'profit-negative';
+                
+                // 处理图片显示
+                let imageHtml = '<div style="width:50px; height:50px; background:#f0f0f0; border-radius:5px; display:flex; align-items:center; justify-content:center; color:#999; font-size:12px;">无图</div>';
+                if (product.imageData) {
+                    imageHtml = `<img src="${product.imageData}" alt="${product.name}" class="product-image" onclick="openImageModal('${product.imageData}')">`;
+                }
+                
+                html += `
+                    <tr class="product-row">
+                        <td>${imageHtml}</td>
+                        <td>${product.name}</td>
+                        <td>¥${totalCost.toFixed(2)}</td>
+                        <td>¥${product.sellingPrice.toFixed(2)}</td>
+                        <td class="${profitClass}">¥${profit.toFixed(2)}</td>
+                        <td class="${profitClass}">${profitRate}%</td>
+                        <td>
+                            <button class="remove-btn" onclick="removeProduct(${product.id})">×</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += '</tbody></table>';
+            productList.innerHTML = html;
+        }
+
+        // 打开图片模态框
+        function openImageModal(imageSrc) {
+            modalImage.src = imageSrc;
+            imageModal.style.display = 'flex';
+        }
+
+        // 关闭图片模态框
+        closeModal.addEventListener('click', function() {
+            imageModal.style.display = 'none';
+        });
+
+        // 点击模态框外部关闭
+        imageModal.addEventListener('click', function(e) {
+            if (e.target === imageModal) {
+                imageModal.style.display = 'none';
+            }
+        });
+
+        // 更新汇总统计
+        function updateSummary() {
+            if (products.length === 0) {
+                summary.innerHTML = '<div class="empty-state">暂无数据</div>';
+                return;
+            }
+            
+            let totalPurchasePrice = 0;
+            let totalIntlShipping = 0;
+            let totalDomesticShipping = 0;
+            let totalOtherCosts = 0;
+            let totalSellingPrice = 0;
+            let totalProfit = 0;
+            
+            products.forEach(product => {
+                totalPurchasePrice += product.purchasePrice;
+                totalIntlShipping += product.intlShipping;
+                totalDomesticShipping += product.domesticShipping;
+                totalOtherCosts += product.otherCosts;
+                totalSellingPrice += product.sellingPrice;
+                
+                const totalCost = product.purchasePrice + product.intlShipping + product.domesticShipping + product.otherCosts;
+                totalProfit += (product.sellingPrice - totalCost);
+            });
+            
+            const totalCost = totalPurchasePrice + totalIntlShipping + totalDomesticShipping + totalOtherCosts;
+            const totalProfitRate = totalCost > 0 ? (totalProfit / totalCost * 100).toFixed(2) : 0;
+            const profitClass = totalProfit >= 0 ? 'profit-positive' : 'profit-negative';
+            
+            let html = `
+                <div class="summary">
+                    <div class="summary-item">
+                        <span>总采购成本:</span>
+                        <span>¥${totalPurchasePrice.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总国外运费:</span>
+                        <span>¥${totalIntlShipping.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总国内运费:</span>
+                        <span>¥${totalDomesticShipping.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总其他支出:</span>
+                        <span>¥${totalOtherCosts.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总成本:</span>
+                        <span>¥${totalCost.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item">
+                        <span>总卖出价格:</span>
+                        <span>¥${totalSellingPrice.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item summary-total ${profitClass}">
+                        <span>总利润:</span>
+                        <span>¥${totalProfit.toFixed(2)}</span>
+                    </div>
+                    <div class="summary-item ${profitClass}">
+                        <span>总利润率:</span>
+                        <span>${totalProfitRate}%</span>
+                    </div>
+                </div>
+            `;
+            
+            summary.innerHTML = html;
+        }
+
+        // 删除商品
+        function removeProduct(id) {
+            products = products.filter(product => product.id !== id);
+            saveToLocalStorage();
+            renderProductList();
+            updateSummary();
+        }
+
+        // 保存到本地存储
+        function saveToLocalStorage() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+    </script>
+</body>
+</html>
